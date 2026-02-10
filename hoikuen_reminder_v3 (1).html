@@ -1,0 +1,936 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>保育園入園準備リマインダー</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Segoe UI', 'Yu Gothic', sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+        
+        .container {
+            background: white;
+            border-radius: 20px;
+            padding: 40px;
+            max-width: 900px;
+            width: 100%;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+        }
+        
+        h1 {
+            color: #667eea;
+            text-align: center;
+            margin-bottom: 10px;
+            font-size: 28px;
+        }
+        
+        .view-toggle {
+            display: flex;
+            justify-content: center;
+            gap: 10px;
+            margin-bottom: 20px;
+        }
+        
+        .view-toggle button {
+            padding: 10px 20px;
+            border: 2px solid #667eea;
+            background: white;
+            color: #667eea;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: bold;
+            transition: all 0.3s;
+        }
+        
+        .view-toggle button.active {
+            background: #667eea;
+            color: white;
+        }
+        
+        .view-toggle button:hover {
+            background: #667eea;
+            color: white;
+        }
+        
+        .email-section {
+            background: #f0f4ff;
+            border-radius: 10px;
+            padding: 15px;
+            margin-bottom: 25px;
+        }
+        
+        .email-section label {
+            display: block;
+            font-size: 14px;
+            color: #555;
+            margin-bottom: 8px;
+            font-weight: bold;
+        }
+        
+        .email-section input[type="email"] {
+            width: 100%;
+            padding: 10px;
+            border: 2px solid #d0d0ff;
+            border-radius: 8px;
+            font-size: 14px;
+        }
+        
+        .email-section input[type="email"]:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+        
+        .email-note {
+            font-size: 12px;
+            color: #888;
+            margin-top: 8px;
+        }
+        
+        /* カード表示のスタイル */
+        .card-view {
+            display: block;
+        }
+        
+        .card-view.hidden {
+            display: none;
+        }
+        
+        .task-card {
+            background: #f8f9ff;
+            border-radius: 12px;
+            padding: 20px;
+            margin-bottom: 20px;
+            border-left: 4px solid #667eea;
+        }
+        
+        .task-card.urgent {
+            border-left-color: #ff6b6b;
+            background: #fff5f5;
+        }
+        
+        .task-card.today {
+            border-left-color: #ffa500;
+            background: #fffaf0;
+        }
+        
+        .task-title-input {
+            font-size: 18px;
+            font-weight: bold;
+            color: #333;
+            margin-bottom: 12px;
+            width: 100%;
+            border: 2px solid transparent;
+            background: transparent;
+            padding: 5px;
+            border-radius: 5px;
+            transition: all 0.3s;
+        }
+        
+        .task-title-input:hover {
+            background: white;
+            border-color: #e0e0e0;
+        }
+        
+        .task-title-input:focus {
+            outline: none;
+            background: white;
+            border-color: #667eea;
+        }
+        
+        .date-input-group {
+            margin-bottom: 10px;
+        }
+        
+        label {
+            display: block;
+            font-size: 13px;
+            color: #666;
+            margin-bottom: 5px;
+        }
+        
+        input[type="date"] {
+            width: 100%;
+            padding: 10px;
+            border: 2px solid #e0e0e0;
+            border-radius: 8px;
+            font-size: 14px;
+            transition: border-color 0.3s;
+        }
+        
+        input[type="date"]:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+        
+        .status {
+            margin-top: 12px;
+            padding: 8px 12px;
+            border-radius: 6px;
+            font-size: 13px;
+            font-weight: bold;
+        }
+        
+        .status.upcoming {
+            background: #e3f2fd;
+            color: #1976d2;
+        }
+        
+        .status.today {
+            background: #fff3e0;
+            color: #f57c00;
+        }
+        
+        .status.urgent {
+            background: #ffebee;
+            color: #c62828;
+        }
+        
+        .status.done {
+            background: #e8f5e9;
+            color: #2e7d32;
+        }
+        
+        /* ガントチャート表示のスタイル */
+        .gantt-view {
+            display: none;
+            overflow-x: auto;
+        }
+        
+        .gantt-view.active {
+            display: block;
+        }
+        
+        .gantt-container {
+            min-width: 700px;
+            background: #f8f9ff;
+            border-radius: 12px;
+            padding: 20px;
+        }
+        
+        .gantt-header {
+            display: flex;
+            margin-bottom: 15px;
+            border-bottom: 2px solid #667eea;
+            padding-bottom: 10px;
+        }
+        
+        .gantt-task-names {
+            width: 200px;
+            font-weight: bold;
+            color: #333;
+        }
+        
+        .gantt-timeline {
+            flex: 1;
+            display: flex;
+            justify-content: space-between;
+            padding-left: 20px;
+        }
+        
+        .gantt-month {
+            text-align: center;
+            font-size: 13px;
+            font-weight: bold;
+            color: #667eea;
+        }
+        
+        .gantt-row {
+            display: flex;
+            align-items: center;
+            margin-bottom: 15px;
+            min-height: 40px;
+        }
+        
+        .gantt-task-name {
+            width: 200px;
+            font-size: 14px;
+            color: #333;
+            padding-right: 10px;
+        }
+        
+        .gantt-bars {
+            flex: 1;
+            position: relative;
+            height: 30px;
+            background: #f0f0f0;
+            border-radius: 5px;
+            margin-left: 20px;
+        }
+        
+        .gantt-bar {
+            position: absolute;
+            height: 100%;
+            background: #667eea;
+            border-radius: 5px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 11px;
+            font-weight: bold;
+            transition: all 0.3s;
+        }
+        
+        .gantt-bar:hover {
+            background: #5568d3;
+            transform: scaleY(1.1);
+        }
+        
+        .gantt-bar.single {
+            width: 3px;
+            background: #ff6b6b;
+        }
+        
+        .gantt-bar.today-marker {
+            width: 2px;
+            background: #ff0000;
+            height: 120%;
+            top: -10%;
+            z-index: 10;
+        }
+        
+        .gantt-today-line {
+            position: absolute;
+            width: 2px;
+            background: #ff0000;
+            top: 0;
+            bottom: 0;
+            z-index: 5;
+        }
+        
+        .gantt-legend {
+            display: flex;
+            gap: 20px;
+            margin-top: 20px;
+            font-size: 12px;
+            color: #666;
+        }
+        
+        .gantt-legend-item {
+            display: flex;
+            align-items: center;
+            gap: 5px;
+        }
+        
+        .gantt-legend-color {
+            width: 20px;
+            height: 15px;
+            border-radius: 3px;
+        }
+        
+        .save-btn {
+            width: 100%;
+            padding: 15px;
+            background: #667eea;
+            color: white;
+            border: none;
+            border-radius: 10px;
+            font-size: 16px;
+            font-weight: bold;
+            cursor: pointer;
+            margin-top: 20px;
+            transition: background 0.3s;
+        }
+        
+        .save-btn:hover {
+            background: #5568d3;
+        }
+        
+        .notification {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            background: white;
+            padding: 20px;
+            border-radius: 10px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+            max-width: 350px;
+            display: none;
+            animation: slideIn 0.3s;
+            z-index: 1000;
+        }
+        
+        @keyframes slideIn {
+            from {
+                transform: translateX(400px);
+                opacity: 0;
+            }
+            to {
+                transform: translateX(0);
+                opacity: 1;
+            }
+        }
+        
+        .notification.show {
+            display: block;
+        }
+        
+        .notification-title {
+            font-weight: bold;
+            color: #667eea;
+            margin-bottom: 8px;
+        }
+        
+        .notification-message {
+            color: #666;
+            font-size: 14px;
+            white-space: pre-line;
+        }
+        
+        .add-task-btn {
+            width: 100%;
+            padding: 12px;
+            background: #f0f0f0;
+            color: #666;
+            border: 2px dashed #ccc;
+            border-radius: 10px;
+            font-size: 14px;
+            cursor: pointer;
+            margin-top: 10px;
+            transition: all 0.3s;
+        }
+        
+        .add-task-btn:hover {
+            background: #e8e8e8;
+            border-color: #999;
+        }
+        
+        .delete-btn {
+            background: #ff6b6b;
+            color: white;
+            border: none;
+            padding: 5px 12px;
+            border-radius: 5px;
+            font-size: 12px;
+            cursor: pointer;
+            float: right;
+            margin-top: -5px;
+        }
+        
+        .delete-btn:hover {
+            background: #ff5252;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🎒 保育園入園準備リマインダー</h1>
+        
+        <div class="view-toggle">
+            <button class="active" onclick="switchView('card')">📋 カード表示</button>
+            <button onclick="switchView('gantt')">📊 ガントチャート</button>
+        </div>
+        
+        <div class="email-section">
+            <label>📧 通知を受け取るメールアドレス</label>
+            <input type="email" id="emailAddress" placeholder="example@gmail.com" onchange="saveData()">
+            <div class="email-note">※ メール通知を受け取るには、毎日このページを開く必要があります</div>
+        </div>
+        
+        <!-- カード表示 -->
+        <div class="card-view" id="cardView">
+            <div id="tasksContainer">
+                <div class="task-card" data-task-id="1">
+                    <button class="delete-btn" onclick="deleteTask(1)">✕ 削除</button>
+                    <input type="text" class="task-title-input" value="📋 説明会" onchange="saveData()" data-task-id="1">
+                    <div class="date-input-group">
+                        <label>日付</label>
+                        <input type="date" class="task-date" data-task-id="1" onchange="saveAndUpdate()">
+                    </div>
+                    <div class="status upcoming task-status" data-task-id="1">日付を設定してください</div>
+                </div>
+                
+                <div class="task-card" data-task-id="2">
+                    <button class="delete-btn" onclick="deleteTask(2)">✕ 削除</button>
+                    <input type="text" class="task-title-input" value="🛍️ 物品購入" onchange="saveData()" data-task-id="2">
+                    <div class="date-input-group">
+                        <label>開始日</label>
+                        <input type="date" class="task-date-start" data-task-id="2" onchange="saveAndUpdate()">
+                    </div>
+                    <div class="date-input-group">
+                        <label>終了日</label>
+                        <input type="date" class="task-date-end" data-task-id="2" onchange="saveAndUpdate()">
+                    </div>
+                    <div class="status upcoming task-status" data-task-id="2">日付を設定してください</div>
+                </div>
+                
+                <div class="task-card" data-task-id="3">
+                    <button class="delete-btn" onclick="deleteTask(3)">✕ 削除</button>
+                    <input type="text" class="task-title-input" value="✏️ 名前書く" onchange="saveData()" data-task-id="3">
+                    <div class="date-input-group">
+                        <label>日付</label>
+                        <input type="date" class="task-date" data-task-id="3" onchange="saveAndUpdate()">
+                    </div>
+                    <div class="status upcoming task-status" data-task-id="3">日付を設定してください</div>
+                </div>
+            </div>
+            
+            <button class="add-task-btn" onclick="addNewTask()">＋ タスクを追加</button>
+        </div>
+        
+        <!-- ガントチャート表示 -->
+        <div class="gantt-view" id="ganttView">
+            <div class="gantt-container" id="ganttContainer">
+                <!-- ガントチャートはJavaScriptで生成 -->
+            </div>
+            <div class="gantt-legend">
+                <div class="gantt-legend-item">
+                    <div class="gantt-legend-color" style="background: #667eea;"></div>
+                    <span>期間タスク</span>
+                </div>
+                <div class="gantt-legend-item">
+                    <div class="gantt-legend-color" style="background: #ff6b6b;"></div>
+                    <span>単一日付</span>
+                </div>
+                <div class="gantt-legend-item">
+                    <div class="gantt-legend-color" style="background: #ff0000; width: 2px;"></div>
+                    <span>今日</span>
+                </div>
+            </div>
+        </div>
+        
+        <button class="save-btn" onclick="saveAndUpdate()">💾 保存して更新</button>
+    </div>
+    
+    <div class="notification" id="notification">
+        <div class="notification-title" id="notifTitle"></div>
+        <div class="notification-message" id="notifMessage"></div>
+    </div>
+    
+    <script>
+        let taskCounter = 3;
+        let currentView = 'card';
+        
+        // ページ読み込み時
+        window.onload = function() {
+            loadData();
+            updateStatus();
+            checkReminders();
+        };
+        
+        function switchView(view) {
+            currentView = view;
+            
+            const buttons = document.querySelectorAll('.view-toggle button');
+            buttons.forEach(btn => btn.classList.remove('active'));
+            
+            if (view === 'card') {
+                document.getElementById('cardView').classList.remove('hidden');
+                document.getElementById('ganttView').classList.remove('active');
+                buttons[0].classList.add('active');
+            } else {
+                document.getElementById('cardView').classList.add('hidden');
+                document.getElementById('ganttView').classList.add('active');
+                buttons[1].classList.add('active');
+                renderGanttChart();
+            }
+        }
+        
+        function renderGanttChart() {
+            const container = document.getElementById('ganttContainer');
+            const tasks = getAllTasks();
+            
+            if (tasks.length === 0) {
+                container.innerHTML = '<p style="text-align: center; color: #999;">タスクがありません</p>';
+                return;
+            }
+            
+            // 全タスクの日付範囲を取得
+            const { minDate, maxDate } = getDateRange(tasks);
+            
+            if (!minDate || !maxDate) {
+                container.innerHTML = '<p style="text-align: center; color: #999;">日付を設定してください</p>';
+                return;
+            }
+            
+            const today = new Date();
+            today.setHours(0, 0, 0, 0);
+            
+            // 月のヘッダーを生成
+            const months = getMonthsBetween(minDate, maxDate);
+            
+            let html = '<div class="gantt-header">';
+            html += '<div class="gantt-task-names">タスク名</div>';
+            html += '<div class="gantt-timeline">';
+            months.forEach(month => {
+                html += `<div class="gantt-month">${month}</div>`;
+            });
+            html += '</div></div>';
+            
+            // 各タスクの行を生成
+            const totalDays = Math.ceil((maxDate - minDate) / (1000 * 60 * 60 * 24)) + 1;
+            const todayPosition = ((today - minDate) / (1000 * 60 * 60 * 24)) / totalDays * 100;
+            
+            tasks.forEach(task => {
+                html += '<div class="gantt-row">';
+                html += `<div class="gantt-task-name">${task.title}</div>`;
+                html += '<div class="gantt-bars">';
+                
+                // 今日のマーカー
+                if (today >= minDate && today <= maxDate) {
+                    html += `<div class="gantt-today-line" style="left: ${todayPosition}%;"></div>`;
+                }
+                
+                if (task.hasRange && task.dateStart && task.dateEnd) {
+                    const start = new Date(task.dateStart);
+                    const end = new Date(task.dateEnd);
+                    const startPos = ((start - minDate) / (1000 * 60 * 60 * 24)) / totalDays * 100;
+                    const duration = Math.ceil((end - start) / (1000 * 60 * 60 * 24)) + 1;
+                    const width = (duration / totalDays) * 100;
+                    
+                    html += `<div class="gantt-bar" style="left: ${startPos}%; width: ${width}%;">${duration}日間</div>`;
+                } else if (task.date) {
+                    const taskDate = new Date(task.date);
+                    const pos = ((taskDate - minDate) / (1000 * 60 * 60 * 24)) / totalDays * 100;
+                    
+                    html += `<div class="gantt-bar single" style="left: ${pos}%;"></div>`;
+                }
+                
+                html += '</div></div>';
+            });
+            
+            container.innerHTML = html;
+        }
+        
+        function getAllTasks() {
+            const tasks = [];
+            const taskCards = document.querySelectorAll('.task-card');
+            
+            taskCards.forEach(card => {
+                const taskId = card.getAttribute('data-task-id');
+                const titleInput = card.querySelector('.task-title-input');
+                const dateInput = card.querySelector('.task-date');
+                const dateStartInput = card.querySelector('.task-date-start');
+                const dateEndInput = card.querySelector('.task-date-end');
+                
+                const task = {
+                    id: taskId,
+                    title: titleInput ? titleInput.value : '',
+                    date: dateInput ? dateInput.value : '',
+                    dateStart: dateStartInput ? dateStartInput.value : '',
+                    dateEnd: dateEndInput ? dateEndInput.value : '',
+                    hasRange: dateStartInput !== null
+                };
+                
+                tasks.push(task);
+            });
+            
+            return tasks;
+        }
+        
+        function getDateRange(tasks) {
+            let minDate = null;
+            let maxDate = null;
+            
+            tasks.forEach(task => {
+                if (task.hasRange) {
+                    if (task.dateStart) {
+                        const start = new Date(task.dateStart);
+                        if (!minDate || start < minDate) minDate = start;
+                    }
+                    if (task.dateEnd) {
+                        const end = new Date(task.dateEnd);
+                        if (!maxDate || end > maxDate) maxDate = end;
+                    }
+                } else if (task.date) {
+                    const date = new Date(task.date);
+                    if (!minDate || date < minDate) minDate = date;
+                    if (!maxDate || date > maxDate) maxDate = date;
+                }
+            });
+            
+            // 余白を追加（前後7日）
+            if (minDate) {
+                minDate = new Date(minDate);
+                minDate.setDate(minDate.getDate() - 7);
+            }
+            if (maxDate) {
+                maxDate = new Date(maxDate);
+                maxDate.setDate(maxDate.getDate() + 7);
+            }
+            
+            return { minDate, maxDate };
+        }
+        
+        function getMonthsBetween(startDate, endDate) {
+            const months = [];
+            const current = new Date(startDate);
+            
+            while (current <= endDate) {
+                const month = current.getMonth() + 1;
+                const year = current.getFullYear();
+                months.push(`${year}年${month}月`);
+                current.setMonth(current.getMonth() + 1);
+            }
+            
+            return months;
+        }
+        
+        function saveAndUpdate() {
+            saveData();
+            updateStatus();
+            if (currentView === 'gantt') {
+                renderGanttChart();
+            }
+            showNotification('💾 保存完了', '設定を保存しました！');
+        }
+        
+        function saveData() {
+            const tasks = getAllTasks();
+            localStorage.setItem('tasks', JSON.stringify(tasks));
+            localStorage.setItem('email', document.getElementById('emailAddress').value);
+        }
+        
+        function loadData() {
+            const savedTasks = localStorage.getItem('tasks');
+            const savedEmail = localStorage.getItem('email');
+            
+            if (savedEmail) {
+                document.getElementById('emailAddress').value = savedEmail;
+            }
+            
+            if (savedTasks) {
+                const tasks = JSON.parse(savedTasks);
+                const container = document.getElementById('tasksContainer');
+                container.innerHTML = '';
+                
+                tasks.forEach(task => {
+                    addTaskCard(task);
+                });
+                
+                taskCounter = Math.max(...tasks.map(t => parseInt(t.id))) + 1;
+            }
+        }
+        
+        function addTaskCard(task) {
+            const container = document.getElementById('tasksContainer');
+            const card = document.createElement('div');
+            card.className = 'task-card';
+            card.setAttribute('data-task-id', task.id);
+            
+            if (task.hasRange) {
+                card.innerHTML = `
+                    <button class="delete-btn" onclick="deleteTask(${task.id})">✕ 削除</button>
+                    <input type="text" class="task-title-input" value="${task.title}" onchange="saveData()" data-task-id="${task.id}">
+                    <div class="date-input-group">
+                        <label>開始日</label>
+                        <input type="date" class="task-date-start" data-task-id="${task.id}" value="${task.dateStart}" onchange="saveAndUpdate()">
+                    </div>
+                    <div class="date-input-group">
+                        <label>終了日</label>
+                        <input type="date" class="task-date-end" data-task-id="${task.id}" value="${task.dateEnd}" onchange="saveAndUpdate()">
+                    </div>
+                    <div class="status upcoming task-status" data-task-id="${task.id}">日付を設定してください</div>
+                `;
+            } else {
+                card.innerHTML = `
+                    <button class="delete-btn" onclick="deleteTask(${task.id})">✕ 削除</button>
+                    <input type="text" class="task-title-input" value="${task.title}" onchange="saveData()" data-task-id="${task.id}">
+                    <div class="date-input-group">
+                        <label>日付</label>
+                        <input type="date" class="task-date" data-task-id="${task.id}" value="${task.date}" onchange="saveAndUpdate()">
+                    </div>
+                    <div class="status upcoming task-status" data-task-id="${task.id}">日付を設定してください</div>
+                `;
+            }
+            
+            container.appendChild(card);
+        }
+        
+        function addNewTask() {
+            const title = prompt('新しいタスク名を入力してください（例: 健康診断）');
+            if (!title) return;
+            
+            const hasRange = confirm('期間を設定しますか？\n\nOK = 開始日と終了日を設定\nキャンセル = 1つの日付のみ設定');
+            
+            const task = {
+                id: taskCounter++,
+                title: title,
+                date: '',
+                dateStart: '',
+                dateEnd: '',
+                hasRange: hasRange
+            };
+            
+            addTaskCard(task);
+            saveData();
+            updateStatus();
+        }
+        
+        function deleteTask(taskId) {
+            if (!confirm('このタスクを削除しますか？')) return;
+            
+            const card = document.querySelector(`.task-card[data-task-id="${taskId}"]`);
+            if (card) {
+                card.remove();
+                saveData();
+                updateStatus();
+                if (currentView === 'gantt') {
+                    renderGanttChart();
+                }
+                showNotification('🗑️ 削除完了', 'タスクを削除しました');
+            }
+        }
+        
+        function updateStatus() {
+            const today = new Date();
+            today.setHours(0, 0, 0, 0);
+            
+            const taskCards = document.querySelectorAll('.task-card');
+            
+            taskCards.forEach(card => {
+                const taskId = card.getAttribute('data-task-id');
+                const statusEl = card.querySelector('.task-status');
+                const dateInput = card.querySelector('.task-date');
+                const dateStartInput = card.querySelector('.task-date-start');
+                const dateEndInput = card.querySelector('.task-date-end');
+                
+                if (dateStartInput && dateEndInput) {
+                    const startDate = dateStartInput.value;
+                    const endDate = dateEndInput.value;
+                    
+                    if (startDate && endDate) {
+                        const start = new Date(startDate);
+                        const end = new Date(endDate);
+                        const daysToStart = Math.ceil((start - today) / (1000 * 60 * 60 * 24));
+                        const daysToEnd = Math.ceil((end - today) / (1000 * 60 * 60 * 24));
+                        
+                        if (today >= start && today <= end) {
+                            statusEl.textContent = '📌 期間中です！（終了まであと' + daysToEnd + '日）';
+                            statusEl.className = 'status today task-status';
+                            card.className = 'task-card today';
+                        } else if (daysToStart === 0) {
+                            statusEl.textContent = '🎯 今日から開始です！';
+                            statusEl.className = 'status today task-status';
+                            card.className = 'task-card today';
+                        } else if (daysToEnd === 0) {
+                            statusEl.textContent = '⚠️ 今日が最終日です！';
+                            statusEl.className = 'status urgent task-status';
+                            card.className = 'task-card urgent';
+                        } else if (daysToStart > 0) {
+                            statusEl.textContent = '📅 開始まであと' + daysToStart + '日';
+                            statusEl.className = 'status upcoming task-status';
+                            card.className = 'task-card';
+                        } else {
+                            statusEl.textContent = '✅ 期間終了';
+                            statusEl.className = 'status done task-status';
+                            card.className = 'task-card';
+                        }
+                    }
+                } else if (dateInput) {
+                    const dateValue = dateInput.value;
+                    
+                    if (dateValue) {
+                        const taskDate = new Date(dateValue);
+                        const diffDays = Math.ceil((taskDate - today) / (1000 * 60 * 60 * 24));
+                        
+                        if (diffDays < 0) {
+                            statusEl.textContent = '✅ 完了';
+                            statusEl.className = 'status done task-status';
+                            card.className = 'task-card';
+                        } else if (diffDays === 0) {
+                            statusEl.textContent = '🎯 今日です！';
+                            statusEl.className = 'status today task-status';
+                            card.className = 'task-card today';
+                        } else if (diffDays <= 3) {
+                            statusEl.textContent = '⚠️ あと' + diffDays + '日';
+                            statusEl.className = 'status urgent task-status';
+                            card.className = 'task-card urgent';
+                        } else {
+                            statusEl.textContent = '📅 あと' + diffDays + '日';
+                            statusEl.className = 'status upcoming task-status';
+                            card.className = 'task-card';
+                        }
+                    }
+                }
+            });
+        }
+        
+        function checkReminders() {
+            const today = new Date();
+            today.setHours(0, 0, 0, 0);
+            const todayStr = today.toISOString().split('T')[0];
+            
+            const lastCheck = localStorage.getItem('lastCheck');
+            
+            if (lastCheck !== todayStr) {
+                const reminders = [];
+                const emailAddress = document.getElementById('emailAddress').value;
+                
+                const taskCards = document.querySelectorAll('.task-card');
+                
+                taskCards.forEach(card => {
+                    const titleInput = card.querySelector('.task-title-input');
+                    const taskTitle = titleInput ? titleInput.value : '';
+                    
+                    const dateInput = card.querySelector('.task-date');
+                    const dateStartInput = card.querySelector('.task-date-start');
+                    const dateEndInput = card.querySelector('.task-date-end');
+                    
+                    if (dateInput && dateInput.value === todayStr) {
+                        reminders.push(`${taskTitle} - 今日です！`);
+                    }
+                    
+                    if (dateStartInput && dateStartInput.value === todayStr) {
+                        reminders.push(`${taskTitle} - 今日から開始です！`);
+                    }
+                    
+                    if (dateEndInput && dateEndInput.value === todayStr) {
+                        reminders.push(`${taskTitle} - 今日が最終日です！`);
+                    }
+                });
+                
+                if (reminders.length > 0) {
+                    const message = reminders.join('\n');
+                    showNotification('📢 今日のタスク', message);
+                    
+                    if (emailAddress) {
+                        sendEmailReminder(emailAddress, message);
+                    }
+                }
+                
+                localStorage.setItem('lastCheck', todayStr);
+            }
+        }
+        
+        function sendEmailReminder(email, message) {
+            const subject = '【保育園準備】今日のタスク通知';
+            const body = `本日のタスク：\n\n${message}\n\n保育園入園準備を忘れずに！`;
+            
+            const mailtoLink = `mailto:${email}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
+            
+            showNotification('📧 メール通知', `メールアプリを開いています...\n\n自分宛にメールを送信してください。`);
+            
+            setTimeout(() => {
+                window.location.href = mailtoLink;
+            }, 3000);
+        }
+        
+        function showNotification(title, message) {
+            document.getElementById('notifTitle').textContent = title;
+            document.getElementById('notifMessage').textContent = message;
+            const notif = document.getElementById('notification');
+            notif.classList.add('show');
+            
+            setTimeout(() => {
+                notif.classList.remove('show');
+            }, 8000);
+        }
+        
+        setInterval(updateStatus, 3600000);
+    </script>
+</body>
+</html>
